@@ -6,6 +6,7 @@ import Hit from './assets/Components/Hit/Hit'
 import Pricing from './assets/Components/Pricing/Pricing'
 import Footer from './assets/Components/Footer/Footer'
 import Contact from './assets/Components/Contact/Contact'
+import OurWork from './assets/Components/Ourwork/Ourwork'
 
 
 
@@ -18,6 +19,7 @@ const App = () => {
       <Hero/>
       <Features/>
       <Hit/>
+      <OurWork/>
       <Pricing/>
       <Contact/>
       <Footer/>

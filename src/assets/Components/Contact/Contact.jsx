@@ -1,166 +1,127 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-// --- Entrance Animator Component (for Viewport-based, Repeatable Motion) ---
-const EntranceAnimator = ({ children, delay, className, direction = 'translate-y-[20px]' }) => {
+// --- Entrance Animator ---
+const EntranceAnimator = ({ children, delay, className, direction = 'translate-y-10' }) => {
     const [isVisible, setIsVisible] = useState(false);
     const elementRef = useRef(null);
 
     useEffect(() => {
-        const currentRef = elementRef.current;
-        if (!currentRef) return;
-
-        const options = {
-            root: null, 
-            rootMargin: '0px',
-            threshold: 0.1,
-        };
-
         const observer = new IntersectionObserver(([entry]) => {
-            if (entry.isIntersecting) {
-                const delayTimeout = setTimeout(() => setIsVisible(true), delay);
-                return () => clearTimeout(delayTimeout);
-            } else {
-                setIsVisible(false);
-            }
-        }, options);
-
-        observer.observe(currentRef);
-
-        return () => {
-            if (currentRef) {
-                observer.unobserve(currentRef);
-            }
-        };
-    }, [delay]);
-    
-    // Uses the 'direction' prop for animation path
-    const animationClasses = isVisible
-        ? 'opacity-100 translate-y-0 translate-x-0'
-        : `opacity-0 ${direction}`; 
-
-    const transitionClass = isVisible ? 'transition-all duration-700 ease-out' : 'transition-none'; 
+            if (entry.isIntersecting) setIsVisible(true);
+            else setIsVisible(false);
+        }, { threshold: 0.1 });
+        if (elementRef.current) observer.observe(elementRef.current);
+        return () => observer.disconnect();
+    }, []);
 
     return (
-        <div ref={elementRef} className={`${className} ${transitionClass} ${animationClasses}`}>
+        <div ref={elementRef} 
+            className={`${className} transition-all duration-1000 ease-out ${isVisible ? 'opacity-100 translate-y-0 translate-x-0' : `opacity-0 ${direction}`}`}
+            style={{ transitionDelay: `${delay}ms` }}>
             {children}
         </div>
     );
 };
 
-// --- Contact Component ---
 const Contact = () => {
     return (
-        <section id="contact" className="bg-white py-24 sm:py-32 min-h-screen flex items-center">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <section id="contact" className="bg-slate-950 py-24 lg:py-40 relative overflow-hidden">
+            
+            {/* Dark Mode Background Accents */}
+            <div className="absolute bottom-0 right-0 w-[600px] h-[600px] bg-emerald-500/5 rounded-full blur-[120px] -mr-40 -mb-40" />
+            <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 
                 {/* Header Section */}
-                <div className="text-center max-w-3xl mx-auto mb-16">
-                    <EntranceAnimator delay={0} direction="translate-y-[20px]">
-                        <p className="text-base font-semibold text-emerald-600 tracking-wide uppercase">Get Started Now</p>
-                    </EntranceAnimator>
-                    <EntranceAnimator delay={100} direction="translate-y-[20px]">
-                        <h2 className="mt-2 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">Ready to Build Your Simple Site?</h2>
-                    </EntranceAnimator>
-                    <EntranceAnimator delay={200} direction="translate-y-[20px]">
-                        <p className="mt-4 text-xl text-slate-600">
-                            Fill out the form below or find us on the map to schedule your initial consultation.
+                <div className="max-w-3xl mb-20">
+                    <EntranceAnimator delay={0} direction="translate-x-[-20px]">
+                        <span className="text-emerald-500 font-black tracking-[0.3em] uppercase text-xs">Reach Out</span>
+                        <h2 style={{ fontFamily: "'Outfit', sans-serif" }} 
+                            className="mt-6 text-5xl md:text-7xl font-black text-white tracking-tight leading-none">
+                            Ready to <span className="text-slate-700">Start?</span>
+                        </h2>
+                        <p className="mt-8 text-xl text-slate-400 font-medium max-w-xl">
+                            I’m currently accepting new projects. Send a message to discuss your vision or schedule a strategy call.
                         </p>
                     </EntranceAnimator>
                 </div>
 
-                {/* Main Grid: Map and Form */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-
-                    {/* Left Column: Contact Form (High Contrast Styling) */}
-                    <EntranceAnimator delay={400} direction="translate-x-[-50px]">
-                        <div className="bg-slate-800 p-8 rounded-xl shadow-2xl h-full border border-slate-700">
-                            <h3 className="text-2xl font-extrabold text-white mb-8">Send Us a Message</h3>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-stretch">
+                    
+                    {/* Left Column: The Form */}
+                    <EntranceAnimator delay={200} direction="translate-y-10">
+                        <div className="bg-slate-900/50 backdrop-blur-xl p-8 md:p-12 rounded-[2.5rem] border border-white/5 shadow-2xl h-full flex flex-col justify-center transition-all duration-500 hover:border-emerald-500/30">
+                            <h3 className="text-2xl font-black text-white mb-8 tracking-tight">Project Inquiry</h3>
                             
-                            {/* FORM: INTEGRATED FORMSPREE ACTION AND METHOD */}
-                            <form 
-                                action="https://formspree.io/f/yourFormIdHere" // !!! REPLACE THIS WITH YOUR ACTUAL FORMSPREE ENDPOINT !!!
-                                method="POST" 
-                                className="space-y-6"
-                            >
-                                <div>
-                                    <label htmlFor="name" className="block text-sm font-medium text-slate-300">Full Name</label>
+                            <form action="https://formspree.io/f/yourFormIdHere" method="POST" className="space-y-6">
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 ml-1">Full Name</label>
                                     <input 
-                                        type="text" 
-                                        id="name" 
-                                        name="name" 
-                                        required 
-                                        className="mt-1 block w-full p-3 bg-slate-700 text-white placeholder-slate-400 
-                                                 border border-slate-600 rounded-lg shadow-sm 
-                                                 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
+                                        type="text" name="name" required 
                                         placeholder="John Doe"
+                                        className="w-full bg-slate-950 border border-white/5 rounded-2xl p-4 text-white placeholder-slate-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all"
                                     />
                                 </div>
-                                
-                                <div>
-                                    <label htmlFor="email" className="block text-sm font-medium text-slate-300">Email Address</label>
+
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 ml-1">Email Address</label>
                                     <input 
-                                        type="email" 
-                                        id="email" 
-                                        name="_replyto" // Formspree uses _replyto for the sender's email
-                                        required 
-                                        className="mt-1 block w-full p-3 bg-slate-700 text-white placeholder-slate-400
-                                                 border border-slate-600 rounded-lg shadow-sm 
-                                                 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
-                                        placeholder="you@company.com"
+                                        type="email" name="_replyto" required 
+                                        placeholder="john@example.com"
+                                        className="w-full bg-slate-950 border border-white/5 rounded-2xl p-4 text-white placeholder-slate-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all"
                                     />
                                 </div>
-                                
-                                <div>
-                                    <label htmlFor="message" className="block text-sm font-medium text-slate-300">Project Details</label>
+
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 ml-1">Project Details</label>
                                     <textarea 
-                                        id="message" 
-                                        name="message" 
-                                        rows="4" 
-                                        required 
-                                        className="mt-1 block w-full p-3 bg-slate-700 text-white placeholder-slate-400
-                                                 border border-slate-600 rounded-lg shadow-sm 
-                                                 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
-                                        placeholder="Tell us about your needs..."
+                                        name="message" required rows="4" 
+                                        placeholder="Tell me about your needs..."
+                                        className="w-full bg-slate-950 border border-white/5 rounded-2xl p-4 text-white placeholder-slate-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all resize-none"
                                     ></textarea>
                                 </div>
-                                
-                                <button type="submit" className="w-full inline-flex justify-center items-center px-6 py-3 border border-transparent text-base font-semibold rounded-lg shadow-lg text-white bg-emerald-600 hover:bg-emerald-500 transition-colors">
+
+                                <button type="submit" className="w-full py-5 bg-emerald-500 text-slate-950 font-black uppercase tracking-widest rounded-2xl hover:bg-white transition-all active:scale-[0.98] shadow-xl shadow-emerald-500/20">
                                     Send Inquiry
                                 </button>
                             </form>
                         </div>
                     </EntranceAnimator>
 
-                    {/* Right Column: Map and Contact Info */}
-                    <EntranceAnimator delay={600} direction="translate-x-[50px]">
-                        <div className="flex flex-col h-full space-y-6">
-                            
-                            {/* Live Map IFRAME Embed - Polished aspect ratio container */}
-                            <div className="w-full rounded-xl shadow-2xl overflow-hidden border border-slate-200" style={{ paddingBottom: '56.25%', position: 'relative' }}> {/* 16:9 Aspect Ratio Container */}
-                                <h3 className="sr-only">Our Location</h3>
+                    {/* Right Column: Map & Info */}
+                    <div className="flex flex-col gap-8">
+                        {/* The Map */}
+                        <EntranceAnimator delay={400} direction="translate-y-10" className="flex-grow">
+                            <div className="w-full h-full min-h-[350px] rounded-[2.5rem] overflow-hidden shadow-2xl border border-white/5 transition-all duration-700 group ">
                                 <iframe 
-                                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d123795.31976210795!2d120.80385558459415!3d14.33157582375971!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3397d2644c3c3333%3A0x7d24275069b7e937!2sCavite%2C%20Philippines!5e0!3m2!1sen!2sph!4v1708450172886!5m2!1sen!2sph"
+                                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d123652.1932152843!2d120.84439148404768!3d14.417336215324204!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x33962660d5c07883%3A0xc32a689b1404646!2sCavite%2C%20Philippines!5e0!3m2!1sen!2sph!4v1710330000000!5m2!1sen!2sph" 
                                     width="100%" 
                                     height="100%" 
-                                    style={{ border: 0, position: 'absolute', top: 0, left: 0 }} 
+                                    style={{ border: 0 }} 
                                     allowFullScreen="" 
                                     loading="lazy" 
-                                    referrerPolicy="no-referrer-when-downgrade"
-                                    title="Office Location Map"
+                                    title="Office Location"
+                                    className="scale-105 group-hover:scale-100 transition-transform duration-1000 opacity-70 group-hover:opacity-100"
                                 ></iframe>
                             </div>
+                        </EntranceAnimator>
 
-                            {/* Address Details (Cleaned up text) */}
-                            <div className="bg-slate-50 p-6 rounded-xl shadow-lg border border-slate-200">
-                                <h3 className="text-xl font-bold text-slate-900 mb-3">Contact Information</h3>
-                                <div className="space-y-2">
-                                    <p className="text-slate-700 font-medium">Email: <a href="mailto:contact@simplysites.com" className="text-emerald-600 hover:text-emerald-800 font-bold">jvbenitez404@gmail.com</a></p>
-                                    <p className="text-slate-700 font-medium">Phone: <a href="tel:+15551234567" className="text-emerald-600 hover:text-emerald-800 font-bold">+63 (906) 716-7035</a></p>
-                                    <p className="text-slate-700 font-medium pt-2">Address: Cavite, Philippines</p>
+                        {/* Quick Contact Info */}
+                        <EntranceAnimator delay={600} direction="translate-y-10">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="bg-slate-900/50 p-7 rounded-[2.5rem] border border-white/5 hover:border-emerald-500/30 transition-colors">
+                                    <p className="text-[10px] font-black uppercase tracking-widest text-emerald-500 mb-2">Direct Mail</p>
+                                    <p className="text-white font-bold tracking-tight">jvbenitez404@gmail.com</p>
+                                </div>
+                                <div className="bg-slate-900/50 p-7 rounded-[2.5rem] border border-white/5 hover:border-emerald-500/30 transition-colors">
+                                    <p className="text-[10px] font-black uppercase tracking-widest text-emerald-500 mb-2">Based In</p>
+                                    <p className="text-white font-bold tracking-tight">Cavite, Philippines</p>
                                 </div>
                             </div>
-                        </div>
-                    </EntranceAnimator>
+                        </EntranceAnimator>
+                    </div>
+
                 </div>
             </div>
         </section>

@@ -2,155 +2,145 @@ import React, { useState, useEffect, useRef } from 'react';
 
 // --- SVGs for Steps ---
 const IconLightbulb = ({ className }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M16.417 17.159V19a2.25 2.25 0 01-2.25 2.25H9.75A2.25 2.25 0 017.5 19v-1.841A8.916 8.916 0 013.75 12c0-4.004 3.197-7.25 7.143-7.25s7.143 3.246 7.143 7.25a8.916 8.916 0 01-3.75 5.159z" />
+    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
     </svg>
 );
 const IconCode = ({ className }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
     </svg>
 );
 const IconRocket = ({ className }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15.5 10.5l-4.75 4.75L13.5 21l3.5-3.5L21 13.5l-4.75-4.75zM12 21V12M3 3l9 9" />
+    <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M15.59 14.37a6 6 0 01-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 006.16-12.12A14.98 14.98 0 008.73 8.38 14.97 14.97 0 002.57 20.5a14.96 14.96 0 0012.12-6.13z" />
     </svg>
 );
 
-
-// --- Entrance Animator Component (for Scroll-based, Repeatable Motion) ---
-const EntranceAnimator = ({ children, delay, className }) => {
+const EntranceAnimator = ({ children, delay, className, direction = "translate-y-10" }) => {
     const [isVisible, setIsVisible] = useState(false);
     const elementRef = useRef(null);
 
     useEffect(() => {
-        const currentRef = elementRef.current;
-        if (!currentRef) return;
-
         const observer = new IntersectionObserver(([entry]) => {
-            if (entry.isIntersecting) {
-                const delayTimeout = setTimeout(() => setIsVisible(true), delay);
-                return () => clearTimeout(delayTimeout);
-            } else {
-                setIsVisible(false);
-            }
-        }, { root: null, rootMargin: '0px', threshold: 0.1 });
-
-        observer.observe(currentRef);
-
-        return () => {
-            if (currentRef) {
-                observer.unobserve(currentRef);
-            }
-        };
-    }, [delay]);
-
-    const animationClasses = isVisible
-        ? 'opacity-100 translate-y-0'
-        : 'opacity-0 translate-y-[20px]';
-
-    const transitionClass = isVisible ? 'transition-all duration-700 ease-out' : 'transition-none';
+            if (entry.isIntersecting) setIsVisible(true);
+            else setIsVisible(false);
+        }, { threshold: 0.1 });
+        if (elementRef.current) observer.observe(elementRef.current);
+        return () => observer.disconnect();
+    }, []);
 
     return (
-        <div ref={elementRef} className={`${className} ${transitionClass} ${animationClasses}`}>
+        <div ref={elementRef} 
+            className={`${className} transition-all duration-1000 ease-out ${isVisible ? 'opacity-100 translate-y-0 translate-x-0' : `opacity-0 ${direction}`}`}
+            style={{ transitionDelay: `${delay}ms` }}>
             {children}
         </div>
     );
 };
 
-// --- Step Data ---
 const steps = [
     {
-        number: 1,
-        title: "Define Your Vision",
-        description: "We start with a focused strategy call to fully understand your business goals, target audience, and functional requirements.",
-        color: "text-emerald-600",
-        ringColor: "ring-emerald-500",
+        number: "01",
+        title: "The Strategy Call",
+        description: "We dive deep into your brand's DNA. No generic templates—just a roadmap built for your specific growth goals.",
         icon: IconLightbulb,
+        accent: "bg-emerald-500",
         delay: 0,
     },
     {
-        number: 2,
-        title: "Build & Optimize Draft",
-        description: "We custom-build and deliver a high-performance, responsive site draft, focusing on core web vitals and optimal user flow.",
-        color: "text-amber-600",
-        ringColor: "ring-amber-500",
+        number: "02",
+        title: "High-Octane Build",
+        description: "Our engineers craft your site for speed. We focus on Core Web Vitals from day one, ensuring a 90+ performance score.",
         icon: IconCode,
+        accent: "bg-slate-900",
         delay: 200,
     },
     {
-        number: 3,
-        title: "Approve & Launch",
-        description: "Review and approve the finished site live on a staging domain. We only process payment once you confirm full satisfaction.",
-        color: "text-blue-600",
-        ringColor: "ring-blue-500",
+        number: "03",
+        title: "Approval & Launch",
+        description: "Review your site on our staging server. We don't ship until you're obsessed with the result. Satisfaction, guaranteed.",
         icon: IconRocket,
+        accent: "bg-emerald-500",
         delay: 400,
     },
 ];
 
-// --- How It Works Component ---
 const HowItWorks = () => {
     return (
-        <section id="how-it-works" className="bg-white py-24 sm:py-32 overflow-hidden">
+        <section id="how-it-works" className="bg-white py-24 lg:py-40 overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 
                 {/* Header Section */}
-                <EntranceAnimator delay={0} className="w-full">
-                    <div className="text-center max-w-3xl mx-auto">
-                        <p className="text-base font-semibold text-emerald-600 tracking-wide uppercase">Our Transparent Process</p>
-                        <h2 className="mt-2 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">The 3-Step Path to Your New Site</h2>
-                        <p className="mt-4 text-xl text-slate-600">
-                            Our systematic approach ensures a quick turnaround and guaranteed satisfaction from initial call to final launch.
-                        </p>
-                    </div>
-                </EntranceAnimator>
+                <div className="text-center mb-32">
+                    <EntranceAnimator delay={0}>
+                        <span className="text-emerald-600 font-black tracking-widest uppercase text-sm">Execution</span>
+                        <h2 style={{ fontFamily: "'Outfit', sans-serif" }} 
+                            className="mt-6 text-5xl md:text-7xl font-black text-slate-900 tracking-tight leading-none">
+                            Our 3-Step <span className="text-slate-300">Process.</span>
+                        </h2>
+                    </EntranceAnimator>
+                </div>
                 
-                {/* Steps Timeline - Relative container for the vertical line */}
-                <div className="mt-20 relative">
-                    
-                    {/* Vertical Connector Line (Desktop/Large Screens Only) */}
-                    <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-200 transform -translate-x-1/2"></div>
+                <div className="relative">
+                    {/* The Background Number Watermark (Desktop only) */}
+                    <div className="hidden lg:block absolute inset-0 pointer-events-none overflow-hidden">
+                         <div className="flex justify-between items-center h-full opacity-[0.03] text-[20rem] font-black select-none px-10">
+                            <span>01</span>
+                            <span>02</span>
+                            <span>03</span>
+                         </div>
+                    </div>
 
-                    <div className="grid grid-cols-1 gap-y-16 md:gap-y-24">
+                    {/* Step Cards Grid */}
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 relative z-10">
                         {steps.map((step, index) => (
                             <EntranceAnimator 
                                 key={index} 
-                                delay={step.delay + 300}
-                                // Layout now shifts based on index for the visual timeline effect
-                                className={`w-full relative z-10 ${index % 2 === 0 ? 'md:pl-[50%] md:pr-0' : 'md:pr-[50%] md:pl-0'}`}
+                                delay={step.delay} 
+                                className="group h-full"
                             >
-                                {/* Content Block */}
-                                <div className={`h-full max-w-lg p-4 mx-auto md:mx-0 
-                                            transform hover:translate-y-[-4px] transition-all duration-300 ease-in-out cursor-pointer 
-                                            flex flex-col text-center md:text-left ${index % 2 === 0 ? 'md:items-start' : 'md:items-end'}`}>
-
-                                    {/* Icon Container and Badge on the Timeline */}
-                                    <div className={`relative w-20 h-20 flex items-center justify-center mb-4 ${index % 2 === 0 ? 'md:mr-auto' : 'md:ml-auto'}`}>
-                                        
-                                        {/* Timeline Dot (Stops the vertical line) */}
-                                        <div className="absolute w-4 h-4 bg-white border-2 border-emerald-500 rounded-full z-20"></div>
-
-                                        {/* Outer Rotating Ring */}
-                                        <div className={`absolute inset-0 rounded-full ${step.ringColor} ring-1 ring-opacity-20 animate-spin-slow`}></div>
-                                        
-                                        {/* Inner Icon Badge Container */}
-                                        <div className={`w-16 h-16 ${step.color} bg-opacity-10 rounded-full flex items-center justify-center text-3xl font-extrabold border-2 border-current shadow-md z-30`}>
-                                            <step.icon className={`w-8 h-8 ${step.color}`} aria-hidden="true" />
-                                        </div>
+                                <div className="relative p-8 rounded-[2.5rem] bg-slate-50 border border-slate-100 hover:bg-white hover:border-emerald-200 transition-all duration-500 h-full flex flex-col shadow-sm hover:shadow-2xl hover:-translate-y-2">
+                                    
+                                    {/* Icon Badge */}
+                                    <div className={`${step.accent} w-16 h-16 rounded-2xl flex items-center justify-center mb-10 shadow-lg shadow-slate-200`}>
+                                        <step.icon className="w-8 h-8 text-white" />
                                     </div>
                                     
-                                    {/* Content Alignment Correction */}
-                                    <div className={`${index % 2 === 0 ? '' : 'md:text-right'}`}>
-                                        <p className={`mt-4 text-sm font-semibold tracking-wider uppercase ${step.color}`}>Step {step.number}</p>
-                                        <h3 className="text-2xl font-extrabold text-slate-900 mt-2">{step.title}</h3>
-                                        <p className="mt-2 text-lg text-slate-600">{step.description}</p>
+                                    {/* Step Label */}
+                                    <span className="text-emerald-600 font-black text-xs uppercase tracking-widest mb-4 block">
+                                        Step {step.number}
+                                    </span>
+                                    
+                                    <h3 style={{ fontFamily: "'Outfit', sans-serif" }} 
+                                        className="text-3xl font-black text-slate-900 mb-6 tracking-tight group-hover:text-emerald-600 transition-colors">
+                                        {step.title}
+                                    </h3>
+                                    
+                                    <p className="text-slate-500 font-medium leading-relaxed text-lg">
+                                        {step.description}
+                                    </p>
+
+                                    {/* Bottom Decorative Line */}
+                                    <div className="mt-auto pt-10">
+                                        <div className="w-12 h-1 bg-slate-200 group-hover:w-full group-hover:bg-emerald-500 transition-all duration-700 rounded-full" />
                                     </div>
                                 </div>
                             </EntranceAnimator>
                         ))}
                     </div>
                 </div>
+
+                {/* Bottom CTA for the process */}
+                <EntranceAnimator delay={600} direction="translate-y-4">
+                    <div className="mt-20 text-center">
+                        <a href="https://calendly.com/jvbenitez404/30min" className="inline-flex items-center gap-4 text-slate-900 font-black uppercase tracking-widest group">
+                            <span className="w-12 h-px bg-slate-200 group-hover:w-20 group-hover:bg-emerald-500 transition-all duration-500" />
+                            Book your strategy call
+                            <span className="w-12 h-px bg-slate-200 group-hover:w-20 group-hover:bg-emerald-500 transition-all duration-500" />
+                        </a>
+                    </div>
+                </EntranceAnimator>
             </div>
         </section>
     );
